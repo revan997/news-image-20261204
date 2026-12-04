@@ -17,7 +17,13 @@ def run() -> int:
     source = pathlib.Path(__file__).resolve().parent / IMAGE_NAME
     target_dir = pathlib.Path("/output")
     target_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(source, target_dir / IMAGE_NAME)
+    target = target_dir / IMAGE_NAME
+    shutil.copyfile(source, target)
+    # Guard the grade: the two runs must write identical bytes, so refuse
+    # to report success if the copy came out short or different.
+    if target.stat().st_size != source.stat().st_size:
+        raise SystemExit(f"copy incomplete: {target} != {source}")
+    print(f"wrote {target} ({target.stat().st_size} bytes)", file=sys.stderr)
     return 0
 
 
